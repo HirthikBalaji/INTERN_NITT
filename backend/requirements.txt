@@ -1,0 +1,41 @@
+# Backend Requirements for Order-to-Audit ERP System
+
+# Django
+Django==4.2.7
+djangorestframework==3.14.0
+django-filter==23.2
+django-cors-headers==4.3.1
+drf-spectacular==0.26.5
+
+# Database
+psycopg2-binary==2.9.9
+
+# Authentication
+djangorestframework-simplejwt==5.3.1
+
+# Background tasks
+celery==5.3.4
+redis>=6.1.0
+
+# PDF generation
+WeasyPrint==60.2
+
+# Excel export
+openpyxl==3.1.2
+
+# Environment
+python-dotenv==1.0.0
+
+# Testing
+pytest==7.4.3
+pytest-django==4.5.2
+pytest-cov==4.1.0
+factory-boy==3.3.0
+
+# Development
+black==23.11.0
+flake8==6.1.0
+isort==5.12.0
+
+# Production
+gunicorn==21.2.0
