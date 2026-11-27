@@ -1,0 +1,2687 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order-to-Audit ERP — Interactive Demo | NIT Snacks Pvt Ltd</title>
+  <meta name="description" content="Interactive single-page demonstration of the Order-to-Audit Manufacturing ERP System: ledger-based inventory, versioned BOMs, variance flagging, GST compliance, FIFO receivables, and full audit traceability." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #4338ca;
+      --primary-hover: #3730a3;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --rose-border: #fecaca;
+      --sky: #0284c7;
+      --sky-soft: #f0f9ff;
+      --sky-border: #bae6fd;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 48px -12px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle architectural dot grid */
+    .hero-grid-bg {
+      background-color: #ffffff;
+      background-image:
+        radial-gradient(circle at 80% 10%, rgba(67, 56, 202, 0.055) 0%, transparent 45%),
+        radial-gradient(circle at 12% 75%, rgba(5, 150, 105, 0.045) 0%, transparent 40%),
+        radial-gradient(#e2e8f0 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 15px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #4338ca 0%, #312e81 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(67, 56, 202, 0.25);
+      flex-shrink: 0;
+    }
+    .brand-sub {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+    .nav-links a:hover {
+      color: var(--text);
+      background: var(--bg-muted);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(67, 56, 202, 0.22);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(67, 56, 202, 0.28);
+    }
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-xs);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover {
+      background: var(--bg-muted);
+      color: var(--text);
+    }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12.5px;
+      border-radius: 7px;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+    .badge-primary {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+    .badge-emerald {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+    .badge-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+    .badge-rose {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+      color: var(--rose);
+    }
+    .badge-sky {
+      background: var(--sky-soft);
+      border-color: var(--sky-border);
+      color: var(--sky);
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+      animation: pulse 2.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2); }
+      50% { box-shadow: 0 0 0 6px rgba(5, 150, 105, 0.05); }
+    }
+
+    /* Sections */
+    section {
+      padding: 76px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    section:last-of-type { border-bottom: none; }
+    .bg-subtle { background: var(--bg-subtle); }
+
+    .section-header {
+      max-width: 740px;
+      margin-bottom: 36px;
+    }
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    .section-title {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 3vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      color: var(--text);
+    }
+    .section-desc {
+      margin: 0;
+      font-size: 16px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    .card-pad { padding: 24px; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 72px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .hero h1 {
+      margin: 16px 0 18px;
+      font-size: clamp(34px, 4.3vw, 50px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      color: var(--text);
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, #4338ca 0%, #0284c7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-lead {
+      font-size: 17px;
+      color: var(--text-secondary);
+      margin: 0 0 26px;
+      max-width: 560px;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .meta-stat strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .meta-stat span {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Interactive Dual-Loop Diagram Card */
+    .loop-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .loop-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .loop-card-body { padding: 20px; }
+    .loop-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .loop-col {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .loop-col-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+    .flow-node {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-sans);
+    }
+    .flow-node:last-child { margin-bottom: 0; }
+    .flow-node:hover {
+      border-color: var(--primary-border);
+      box-shadow: var(--shadow-xs);
+      transform: translateX(2px);
+    }
+    .flow-node.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.1);
+    }
+    .flow-node-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      display: block;
+    }
+    .flow-node-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+    .ledger-bridge {
+      margin-top: 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .ledger-bridge-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .ledger-bridge-head strong {
+      font-size: 13px;
+      color: var(--primary);
+    }
+    .ledger-bridge p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Simulator */
+    .sim-shell {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 22px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    .sim-company {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sim-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stepper-rail {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+      overflow-x: auto;
+    }
+    .step-pill {
+      position: relative;
+      border: none;
+      border-right: 1px solid var(--border);
+      background: #ffffff;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-width: 118px;
+      font-family: var(--font-sans);
+    }
+    .step-pill:last-child { border-right: none; }
+    .step-pill:hover { background: var(--bg-subtle); }
+    .step-pill.done { background: #fafcff; }
+    .step-pill.active {
+      background: var(--primary-soft);
+      box-shadow: inset 0 -3px 0 var(--primary);
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .step-pill.active .step-num { color: var(--primary); }
+    .step-pill.done .step-num { color: var(--emerald); }
+    .step-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .sim-workspace {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 0;
+    }
+    .sim-left {
+      padding: 24px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .sim-right {
+      padding: 24px;
+      background: #fcfdff;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .step-story-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .step-story-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .step-story-box h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .step-story-box p {
+      margin: 0 0 12px;
+      font-size: 13.8px;
+      color: var(--text-secondary);
+    }
+    .fact-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .fact-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+    .fact-item span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .fact-item strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    /* Tables */
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .panel-title h4 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+    th {
+      text-align: left;
+      padding: 9px 12px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    td.right, th.right { text-align: right; }
+    tr.row-highlight {
+      background: #eef2ff;
+      transition: background 0.3s ease;
+    }
+    tr.row-warn { background: #fffbeb; }
+
+    /* Metric Grid */
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kpi-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-box span {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .kpi-box strong {
+      display: block;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 3px;
+    }
+    .kpi-box small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Movement Feed */
+    .feed-list {
+      max-height: 230px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+    .feed-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .feed-item:last-child { border-bottom: none; }
+    .feed-item.new-entry { background: #f8fafc; }
+
+    /* What-If Playground */
+    .playground-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .calc-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .calc-card h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
+    .field input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .field select, .field input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--text);
+      background: #ffffff;
+    }
+    .calc-result {
+      margin-top: auto;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+    }
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      padding: 3px 0;
+    }
+
+    /* Role Switcher */
+    .role-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .role-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .role-tab:hover { border-color: var(--border-strong); color: var(--text); }
+    .role-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(67, 56, 202, 0.2);
+    }
+    .role-panel {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 24px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: var(--shadow-md);
+    }
+    .perm-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .perm-list li {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+    .cred-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      font-size: 12.5px;
+      margin-top: 14px;
+    }
+    .mock-screen {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-subtle);
+    }
+    .mock-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .mock-body {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    /* 11 Modules */
+    .module-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .mod-pill {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mod-pill:hover { border-color: var(--primary-border); color: var(--primary); }
+    .mod-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .module-detail {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .code-chip {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* Reports Directory */
+    .reports-layout {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 22px;
+    }
+    .report-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .report-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: var(--font-sans);
+    }
+    .report-btn:hover { border-color: var(--primary-border); }
+    .report-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .report-btn strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .report-btn span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Engineering Guarantees */
+    .feature-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .feature-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-xs);
+    }
+    .icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      margin-bottom: 14px;
+    }
+    .feature-card h3 {
+      margin: 0 0 7px;
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+    .feature-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Footer */
+    footer {
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      padding: 36px 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    /* Cost bar */
+    .stacked-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      margin: 10px 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1024px) {
+      .hero-grid, .sim-workspace, .role-panel, .module-detail, .reports-layout {
+        grid-template-columns: 1fr;
+      }
+      .sim-left { border-right: none; border-bottom: 1px solid var(--border); }
+      .playground-grid, .feature-grid-3 { grid-template-columns: 1fr 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 680px) {
+      .loop-columns, .playground-grid, .feature-grid-3, .hero-meta, .fact-list, .kpi-grid-3, .report-list {
+        grid-template-columns: 1fr;
+      }
+      section { padding: 52px 0; }
+      .hero { padding: 40px 0 52px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </span>
+        <span>
+          Order-to-Audit ERP
+          <span class="brand-sub">NIT Snacks Pvt Ltd • Manufacturing Suite</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#simulator">Live Benchmark</a>
+        <a href="#playground">What-If Engine</a>
+        <a href="#roles">5-Role Workspaces</a>
+        <a href="#architecture">11 Django Apps</a>
+        <a href="#reports">17 Reports</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="https://github.com/HirthikBalaji/INTERN_NITT" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+          GitHub Repo
+        </a>
+        <a class="btn btn-primary btn-sm" href="#simulator">Launch Demo</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="hero hero-grid-bg">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge badge-emerald">
+          <span class="pulse-dot"></span>
+          Production-Grade Manufacturing ERP • Interactive Simulation
+        </span>
+        <h1>
+          Every Packet Tracked.<br />
+          <span>Order-to-Audit</span> Control.
+        </h1>
+        <p class="hero-lead">
+          Built for South Indian packaged-food manufacturing (Murukku, Mixture, Chips, Sweets), uniting
+          <strong>Sales</strong> and <strong>Production</strong> through an immutable stock ledger, versioned BOMs,
+          GST compliance, FIFO receivables, and complete audit traceability.
+        </p>
+
+        <div class="hero-cta">
+          <a href="#simulator" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            Run 8-Step Benchmark Demo
+          </a>
+          <a href="#roles" class="btn btn-secondary">
+            Explore 5 Role Workspaces
+          </a>
+          <a href="#playground" class="btn btn-ghost">
+            Try WAC &amp; GST Calculators
+          </a>
+        </div>
+
+        <div class="hero-meta">
+          <div class="meta-stat">
+            <strong>11 Apps</strong>
+            <span>Django 4.2 Modular Monolith</span>
+          </div>
+          <div class="meta-stat">
+            <strong>5 Roles</strong>
+            <span>Backend-Enforced RBAC</span>
+          </div>
+          <div class="meta-stat">
+            <strong>17 Reports</strong>
+            <span>CSV, XLSX &amp; PDF Exports</span>
+          </div>
+          <div class="meta-stat">
+            <strong>NUMERIC</strong>
+            <span>Decimal Precision Ledger</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Dual-Loop Flow Diagram -->
+      <div class="loop-card" aria-label="Dual-Loop ERP Architecture">
+        <div class="loop-card-header">
+          <span>Interactive Dual-Loop Architecture</span>
+          <span class="mono" style="color: var(--primary); font-size: 11.5px;">Click any stage</span>
+        </div>
+        <div class="loop-card-body">
+          <div class="loop-columns">
+            <div class="loop-col">
+              <div class="loop-col-title" style="color: var(--primary);">
+                <span>Production Loop</span>
+                <span>BOM → Costing</span>
+              </div>
+              <button class="flow-node active" data-node="purchase">
+                <span>
+                  <span class="flow-node-title">1. Purchase Receipt</span>
+                  <span class="flow-node-sub">Updates Weighted Avg Cost</span>
+                </span>
+                <span class="badge badge-primary">+RM</span>
+              </button>
+              <button class="flow-node" data-node="bom">
+                <span>
+                  <span class="flow-node-title">2. BOM &amp; Material Issue</span>
+                  <span class="flow-node-sub">±3% tolerance variance check</span>
+                </span>
+                <span class="badge badge-amber">-RM</span>
+              </button>
+              <button class="flow-node" data-node="output">
+                <span>
+                  <span class="flow-node-title">3. Output &amp; Costing</span>
+                  <span class="flow-node-sub">Good + Waste → ₹/packet</span>
+                </span>
+                <span class="badge badge-emerald">+FG</span>
+              </button>
+            </div>
+
+            <div class="loop-col">
+              <div class="loop-col-title" style="color: var(--emerald);">
+                <span>Sales Loop</span>
+                <span>Order → Cash</span>
+              </div>
+              <button class="flow-node" data-node="order">
+                <span>
+                  <span class="flow-node-title">4. Salesman Mobile Order</span>
+                  <span class="flow-node-sub">Customer-isolated entry</span>
+                </span>
+                <span class="badge badge-sky">DRAFT</span>
+              </button>
+              <button class="flow-node" data-node="gst">
+                <span>
+                  <span class="flow-node-title">5. Approval, GST &amp; Dispatch</span>
+                  <span class="flow-node-sub">CGST/SGST vs IGST + Guard</span>
+                </span>
+                <span class="badge badge-rose">-FG</span>
+              </button>
+              <button class="flow-node" data-node="payment">
+                <span>
+                  <span class="flow-node-title">6. FIFO Payment &amp; Ageing</span>
+                  <span class="flow-node-sub">Auto-allocates receivables</span>
+                </span>
+                <span class="badge badge-emerald">INR</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="ledger-bridge" id="loopInspector">
+            <div class="ledger-bridge-head">
+              <strong id="loopTitle">Purchase Receipt → Inventory WAC Engine</strong>
+              <span class="badge badge-primary mono" id="loopApp">apps.purchases + apps.inventory</span>
+            </div>
+            <p id="loopDesc">
+              Posting a Purchase Receipt creates an immutable <code>POSITIVE</code> StockMovement inside an atomic
+              <code>select_for_update()</code> transaction and recalculates Weighted Average Cost:
+              <code>(existing_qty × existing_avg + receipt_qty × rate) / total_qty</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Interactive 8-Step Benchmark Simulator -->
+  <section id="simulator" class="bg-subtle">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Interactive Benchmark Walkthrough</div>
+        <h2 class="section-title">Murukku 200g (<span class="mono">MRK-200</span>) Live Simulation</h2>
+        <p class="section-desc">
+          Step through the exact 8-step mandatory benchmark scenario verified by <span class="mono">test_benchmark.py</span>.
+          Watch inventory balances, Weighted Average Cost, BOM variance flags, GST taxes, overselling blocks, and FIFO receivables update live.
+        </p>
+      </div>
+
+      <div class="sim-shell">
+        <!-- Toolbar -->
+        <div class="sim-toolbar">
+          <div class="sim-company">
+            <span class="badge badge-primary mono">NIT Snacks Pvt Ltd • Trichy, TN</span>
+            <span class="badge mono">GSTIN 33AAAAA0000A1Z5</span>
+            <span class="badge mono">HSN 190590 (5% GST)</span>
+            <span class="badge badge-emerald">ALLOW_NEGATIVE_STOCK = False</span>
+          </div>
+          <div class="sim-controls">
+            <button class="btn btn-secondary btn-sm" id="btnPrevStep">← Previous</button>
+            <button class="btn btn-primary btn-sm" id="btnNextStep">Next Step →</button>
+            <button class="btn btn-secondary btn-sm" id="btnAutoPlay">▶ Auto-Play</button>
+            <button class="btn btn-ghost btn-sm" id="btnResetSim">Reset</button>
+          </div>
+        </div>
+
+        <!-- Stepper Rail -->
+        <div class="stepper-rail" id="stepperRail" role="tablist" aria-label="Benchmark Steps"></div>
+
+        <!-- Main Workspace -->
+        <div class="sim-workspace">
+          <!-- Left: Narrative + Facts + Movements -->
+          <div class="sim-left">
+            <div class="step-story-box">
+              <div class="step-story-top">
+                <span class="badge badge-primary" id="stepRoleBadge">Role: Factory Admin</span>
+                <span class="mono" style="font-size: 12px; color: var(--text-muted);" id="stepDocRef">OPENING-STOCK</span>
+              </div>
+              <h3 id="stepTitle">Opening Balances Loaded</h3>
+              <p id="stepDescription"></p>
+              <div class="fact-list" id="stepFacts"></div>
+            </div>
+
+            <div>
+              <div class="panel-title">
+                <h4>Immutable StockMovement &amp; Audit Feed</h4>
+                <span class="badge mono" id="movementCount">6 entries</span>
+              </div>
+              <div class="feed-list" id="movementFeed"></div>
+            </div>
+          </div>
+
+          <!-- Right: Live Inventory + Financial/GST/Costing State -->
+          <div class="sim-right">
+            <div>
+              <div class="panel-title">
+                <h4>Live Materialized Balances (<span class="mono">InventoryItem</span>)</h4>
+                <span class="badge badge-emerald mono" id="totalInvVal">Value: ₹11,750.00</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>SKU / Material</th>
+                      <th>Type</th>
+                      <th class="right">On Hand</th>
+                      <th class="right">Avg Cost (WAC)</th>
+                      <th class="right">Stock Value</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inventoryTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Live Financial & Operational KPIs -->
+            <div class="kpi-grid-3" id="simKpiGrid"></div>
+
+            <!-- Contextual Breakdown Card (Costing / GST / Shortage) -->
+            <div class="card card-pad" style="padding: 16px;" id="simContextCard"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Interactive What-If Engine -->
+  <section id="playground">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Interactive Backend Rules</div>
+        <h2 class="section-title">Live WAC, Tolerance &amp; GST Rule Playground</h2>
+        <p class="section-desc">
+          Test the core domain formulas enforced by the Django service layer: Weighted Average Cost valuation,
+          configurable BOM variance tolerance (<span class="mono">±3%</span>), and Indian GST intra/inter-state + stock guard logic.
+        </p>
+      </div>
+
+      <div class="playground-grid">
+        <!-- Calculator 1: WAC -->
+        <div class="calc-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>1. Weighted Average Cost</h3>
+            <span class="badge badge-primary mono">RM-FLOUR</span>
+          </div>
+          <p style="margin:0; font-size:13px; color:var(--text-secondary);">
+            Opening Flour: <strong class="mono">100 kg @ ₹42.00/kg</strong> (₹4,200.00). Adjust the incoming purchase receipt:
+          </p>
+          <div class="field">
+            <label>Receipt Quantity <span class="mono" id="wacQtyOut">60 kg</span></label>
+            <input type="range" id="wacQty" min="10" max="200" step="5" value="60" />
+          </div>
+          <div class="field">
+            <label>Purchase Rate <span class="mono" id="wacRateOut">₹45.00/kg</span></label>
+            <input type="range" id="wacRate" min="35" max="65" step="0.5" value="45" />
+          </div>
+          <div class="calc-result">
+            <div class="calc-row"><span>New Stock On Hand</span><strong class="mono" id="wacNewQty">160.00 kg</strong></div>
+            <div class="calc-row"><span>Total Inventory Value</span><strong class="mono" id="wacNewVal">₹6,900.00</strong></div>
+            <div class="calc-row" style="border-top:1px solid var(--border); margin-top:6px; padding-top:7px;">
+              <span>New WAC Rate</span>
+              <strong class="mono" style="color:var(--primary); font-size:15px;" id="wacResult">₹43.1250 / kg</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calculator 2: BOM Variance -->
+        <div class="calc-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>2. BOM Variance Guard</h3>
+            <span class="badge badge-amber mono">±3% Tol.</span>
+          </div>
+          <p style="margin:0; font-size:13px; color:var(--text-secondary);">
+            Standard batch: <strong class="mono">10.0 L Oil</strong> for <strong class="mono">200 pkts</strong>. Standards never auto-adjust to hide losses.
+          </p>
+          <div class="field">
+            <label>Actual Oil Issued <span class="mono" id="varOilOut">10.5 L</span></label>
+            <input type="range" id="varOil" min="9.0" max="12.0" step="0.1" value="10.5" />
+          </div>
+          <div class="field">
+            <label>Good Output Packets <span class="mono" id="varYieldOut">188 pkts</span></label>
+            <input type="range" id="varYield" min="160" max="210" step="1" value="188" />
+          </div>
+          <div class="calc-result" id="varResultBox">
+            <div class="calc-row"><span>Oil Variance</span><strong class="mono" id="varOilPct">+5.00% (FLAGGED)</strong></div>
+            <div class="calc-row"><span>Yield Variance</span><strong class="mono" id="varYieldPct">-6.00% (FLAGGED)</strong></div>
+            <div class="calc-row" style="border-top:1px solid var(--border); margin-top:6px; padding-top:7px;">
+              <span>Audit Status</span>
+              <span id="varBadge" class="badge badge-rose">Requires Review</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calculator 3: GST & Oversell Guard -->
+        <div class="calc-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>3. GST &amp; Stock Guard</h3>
+            <span class="badge badge-emerald mono">88 Pkts Avail</span>
+          </div>
+          <div class="field">
+            <label>Customer &amp; Place of Supply</label>
+            <select id="gstCustomer">
+              <option value="TN">Retailer A — Tamil Nadu (Intra-State)</option>
+              <option value="KA" selected>Distributor B — Karnataka (Inter-State)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Order Quantity (₹50/pkt, 5% GST) <span class="mono" id="gstQtyOut">120 pkts</span></label>
+            <input type="range" id="gstQty" min="20" max="160" step="4" value="120" />
+          </div>
+          <div class="calc-result">
+            <div class="calc-row"><span>Taxable Value</span><strong class="mono" id="gstTaxable">₹6,000.00</strong></div>
+            <div class="calc-row"><span id="gstTaxLabel">IGST (5.0%)</span><strong class="mono" id="gstTaxAmt">₹300.00</strong></div>
+            <div class="calc-row"><span>Invoice Total</span><strong class="mono" id="gstTotal">₹6,300.00</strong></div>
+            <div class="calc-row" style="border-top:1px solid var(--border); margin-top:6px; padding-top:7px;">
+              <span>Dispatch Gate</span>
+              <span id="gstGateBadge" class="badge badge-rose">BLOCKED (Short 32)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: 5-Role Workspace Switcher -->
+  <section id="roles" class="bg-subtle">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Role-Based Access Control</div>
+        <h2 class="section-title">5 Isolated Workspaces, Zero Browser Token Exposure</h2>
+        <p class="section-desc">
+          Frontend route guards are UX only — every DRF ViewSet enforces its own role matrix in
+          <span class="mono">apps/core/permissions.py</span>. Django API tokens live strictly inside encrypted,
+          <span class="mono">HttpOnly</span> NextAuth cookies and are injected server-side at <span class="mono">/api/backend/*</span>.
+        </p>
+      </div>
+
+      <div class="role-tabs" id="roleTabs"></div>
+
+      <div class="role-panel" id="rolePanel">
+        <div>
+          <span class="badge badge-primary mono" id="roleCodeBadge">OWNER</span>
+          <h3 style="margin: 10px 0 6px; font-size: 22px;" id="roleTitle">Owner — Executive Control</h3>
+          <p style="margin: 0 0 16px; color: var(--text-secondary); font-size: 14px;" id="roleDesc"></p>
+
+          <h4 style="margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">
+            Backend Permission Boundaries
+          </h4>
+          <ul class="perm-list" id="rolePermList"></ul>
+
+          <div class="cred-box">
+            <div>
+              <span style="font-size:11px; color:var(--text-muted); display:block;">Seeded Demo Account</span>
+              <strong class="mono" id="roleCreds">owner@nit-snacks.com / demo123</strong>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btnCopyCreds">Copy Email</button>
+          </div>
+        </div>
+
+        <div class="mock-screen">
+          <div class="mock-topbar">
+            <span id="mockRoute" class="mono" style="color:var(--primary);">/dashboard/owner</span>
+            <span class="badge badge-emerald" style="font-size:11px;">HttpOnly Token Proxy Active</span>
+          </div>
+          <div class="mock-body" id="mockScreenBody"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: 11 Modular Django Apps -->
+  <section id="architecture">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Modular Monolith Architecture</div>
+        <h2 class="section-title">11 Bounded-Context Django Apps</h2>
+        <p class="section-desc">
+          Clean service-layer separation over PostgreSQL 16 <span class="mono">NUMERIC</span> columns,
+          row-level locking (<span class="mono">select_for_update</span>), and gap-free financial-year document sequences.
+        </p>
+      </div>
+
+      <div class="module-pills" id="modulePills"></div>
+
+      <div class="module-detail" id="moduleDetail"></div>
+    </div>
+  </section>
+
+  <!-- Section 6: 17 Standard Reports -->
+  <section id="reports" class="bg-subtle">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Compliance &amp; Business Intelligence</div>
+        <h2 class="section-title">17 Standard Reports with CSV, Excel &amp; PDF Exports</h2>
+        <p class="section-desc">
+          Every transaction flows directly into GST-ready registers, stock ledgers, production variance reports, and customer receivable ageing.
+        </p>
+      </div>
+
+      <div class="reports-layout">
+        <div>
+          <div class="report-list" id="reportList"></div>
+        </div>
+        <div class="card card-pad">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px; flex-wrap:wrap;">
+            <div>
+              <span class="badge badge-primary mono" id="reportCategory">Sales &amp; GST</span>
+              <h3 style="margin:6px 0 3px; font-size:18px;" id="reportTitle">Sales Register</h3>
+              <p style="margin:0; font-size:13px; color:var(--text-secondary);" id="reportSubtitle"></p>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-secondary btn-sm" onclick="notifyExport('CSV')">Export CSV</button>
+              <button class="btn btn-secondary btn-sm" onclick="notifyExport('XLSX')">Excel</button>
+              <button class="btn btn-primary btn-sm" onclick="notifyExport('PDF')">PDF</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="reportTableWrap"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 7: Engineering Guarantees -->
+  <section>
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Operational Readiness</div>
+        <h2 class="section-title">Engineered for Audit Integrity &amp; Zero-Friction Deployment</h2>
+        <p class="section-desc">
+          Verified on every push via GitHub Actions CI across Django deployment checks, OpenAPI schema generation, migration drift checks, Pytest, TypeScript strict typecheck, ESLint, and Next.js production builds.
+        </p>
+      </div>
+
+      <div class="feature-grid-3">
+        <div class="feature-card">
+          <div class="icon-box">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Immutable Ledger Truth</h3>
+          <p>Stock balances are never edited directly. Posted <code>StockMovement</code> rows are permanent; corrections require audited reversal movements.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="icon-box">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h8"/></svg>
+          </div>
+          <h3>Gap-Free FY Numbering</h3>
+          <p>PostgreSQL sequences generate financial-year aware document numbers (<code>INV-2627-0001</code>) with zero gaps even under concurrency.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="icon-box">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <h3>Token Rotation &amp; Probes</h3>
+          <p>Tokens rotate on every login, expire after 12h, and revoke on password change. Ready for orchestration with <code>/health/</code> &amp; <code>/ready/</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong style="color:var(--text);">Order-to-Audit ERP System</strong> — NIT Snacks Pvt Ltd • MIT License
+      </div>
+      <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+        <span>Static Single-Page Demo • Cloudflare Pages Ready</span>
+        <a href="https://github.com/HirthikBalaji/INTERN_NITT" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600; text-decoration:none;">
+          github.com/HirthikBalaji/INTERN_NITT →
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. HERO DUAL-LOOP INSPECTOR DATA
+    // =========================================================================
+    const LOOP_NODES = {
+      purchase: {
+        title: 'Purchase Receipt → Inventory WAC Engine',
+        app: 'apps.purchases + apps.inventory',
+        desc: 'Posting a Purchase Receipt creates an immutable POSITIVE StockMovement inside an atomic select_for_update() transaction and recalculates Weighted Average Cost: (existing_qty × existing_avg + receipt_qty × rate) / total_qty.'
+      },
+      bom: {
+        title: 'Versioned BOM → Material Issue & Tolerance Check',
+        app: 'apps.production',
+        desc: 'Creates a ProductionRun from the active BOM version, converts units via InventoryService.convert_quantity() (kg/g, L/ml, pcs/ctn), validates stock, and flags any material variance exceeding BOM_TOLERANCE_PERCENT (±3%).'
+      },
+      output: {
+        title: 'Production Output, Waste & Per-Packet Costing',
+        app: 'apps.production + apps.costing',
+        desc: 'Records good packets, damaged pouches, and cartons used. Computes yield variance, adds labour and power/gas expenses, posts FINISHED_GOOD +qty to stock, and calculates exact cost per packet and product gross margin.'
+      },
+      order: {
+        title: 'Mobile-First Salesman Order Entry',
+        app: 'apps.sales + apps.accounts',
+        desc: 'Salesmen see only customers assigned via SalesmanCustomerAssignment. Orders pull rates from the active PriceList, preview GST, and move from DRAFT → SUBMITTED for Factory Admin review.'
+      },
+      gst: {
+        title: 'Admin Approval, GST Invoice & Oversell Guard',
+        app: 'apps.sales + apps.gst',
+        desc: 'Approving checks real-time finished-goods stock (blocking overselling when ALLOW_NEGATIVE_STOCK=False). Intra-state (TN→TN) splits 5% GST into CGST 2.5% + SGST 2.5%; inter-state (TN→KA) applies IGST 5%.'
+      },
+      payment: {
+        title: 'FIFO Payment Auto-Allocation & Ageing',
+        app: 'apps.payments + apps.audit',
+        desc: 'Posted payments automatically allocate FIFO against the customer’s oldest unpaid invoices, updating CustomerReceivable balances and 0–30 / 31–60 / 61–90 / 90+ day ageing buckets with full AuditLog history.'
+      }
+    };
+
+    document.querySelectorAll('.flow-node').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.flow-node').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const info = LOOP_NODES[btn.dataset.node];
+        document.getElementById('loopTitle').textContent = info.title;
+        document.getElementById('loopApp').textContent = info.app;
+        document.getElementById('loopDesc').textContent = info.desc;
+      });
+    });
+
+    // =========================================================================
+    // 2. 8-STEP BENCHMARK SIMULATOR STATE MACHINE
+    // =========================================================================
+    const BENCHMARK_STEPS = [
+      {
+        num: 0,
+        short: 'Opening',
+        role: 'Admin / Seed Benchmark',
+        docRef: 'OPENING-STOCK',
+        title: 'Step 0: Opening Inventory Balances',
+        desc: 'Benchmark initialization for NIT Snacks Pvt Ltd (Tiruchirappalli, TN). Six opening StockMovement records establish initial raw materials, packaging, and 50 finished Murukku 200g packets.',
+        facts: [
+          { label: 'Product Variant', value: 'Murukku 200g (MRK-200)' },
+          { label: 'Selling Price / HSN', value: '₹50.00 / pkt • HSN 190590' },
+          { label: 'Raw Materials', value: 'Flour 100kg, Oil 30L, Spice 5kg' },
+          { label: 'Packaging & FG', value: '500 Pouches, 30 Ctn, 50 Pkts' }
+        ],
+        highlights: [],
+        inventory: [
+          { sku: 'RM-FLOUR', name: 'Flour (Rice/Urad Mix)', type: 'RAW', qty: 100, unit: 'kg', wac: 42.00 },
+          { sku: 'RM-OIL', name: 'Cooking Oil', type: 'RAW', qty: 30, unit: 'L', wac: 140.00 },
+          { sku: 'RM-SPICE', name: 'Salt & Spice Mix', type: 'RAW', qty: 5, unit: 'kg', wac: 200.00 },
+          { sku: 'PKG-POUCH', name: '200g Pouch', type: 'PKG', qty: 500, unit: 'pcs', wac: 2.50 },
+          { sku: 'PKG-CARTON', name: 'Carton (20 pkts)', type: 'PKG', qty: 30, unit: 'ctn', wac: 15.00 },
+          { sku: 'MRK-200', name: 'Murukku 200g', type: 'FG', qty: 50, unit: 'pkt', wac: 30.00 }
+        ],
+        kpis: [
+          { label: 'Finished Goods Avail.', value: '50 pkts', sub: 'Opening stock @ ₹30.00', tone: 'neutral' },
+          { label: 'Flour WAC', value: '₹42.0000/kg', sub: '100 kg on hand', tone: 'neutral' },
+          { label: 'Receivables Open', value: '₹0.00', sub: 'No invoices posted yet', tone: 'neutral' }
+        ],
+        contextHtml: `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:14px;">Standard BOM v1 — Murukku 200g (Batch = 200 pkts)</strong>
+            <span class="badge badge-primary mono">Tolerance: ±3%</span>
+          </div>
+          <div class="fact-list">
+            <div class="fact-item"><span>Flour (RM-FLOUR)</span><strong class="mono">40.0 kg / batch</strong></div>
+            <div class="fact-item"><span>Cooking Oil (RM-OIL)</span><strong class="mono">10.0 L / batch</strong></div>
+            <div class="fact-item"><span>Spice Mix (RM-SPICE)</span><strong class="mono">1.2 kg / batch</strong></div>
+            <div class="fact-item"><span>Packaging</span><strong class="mono">200 Pouches + 10 Cartons</strong></div>
+          </div>
+        `,
+        movements: [
+          { ref: 'OPENING-STOCK', type: 'POSITIVE_ADJUSTMENT', text: 'Flour +100 kg @ ₹42.00 | Oil +30 L @ ₹140.00 | Spice +5 kg @ ₹200.00', badge: 'badge-emerald' },
+          { ref: 'OPENING-STOCK', type: 'POSITIVE_ADJUSTMENT', text: 'Pouches +500 pcs @ ₹2.50 | Cartons +30 ctn @ ₹15.00 | FG +50 pkts', badge: 'badge-emerald' }
+        ]
+      },
+      {
+        num: 1,
+        short: 'Purchase',
+        role: 'Factory Admin',
+        docRef: 'PR-2627-0001',
+        title: 'Step 1: Purchase Receipt & WAC Recalculation',
+        desc: 'Admin posts Purchase Receipt PR-2627-0001 from "Quality Flours & Oils Ltd" for 60 kg Flour at ₹45.00/kg. InventoryService atomically updates Flour balance and recalculates Weighted Average Cost.',
+        facts: [
+          { label: 'Supplier', value: 'Quality Flours & Oils Ltd' },
+          { label: 'Receipt Line', value: '60.0 kg Flour @ ₹45.00/kg' },
+          { label: 'WAC Formula', value: '(100×42 + 60×45) / 160' },
+          { label: 'New Flour WAC', value: '₹43.1250 / kg (+₹1.125)' }
+        ],
+        highlights: ['RM-FLOUR'],
+        inventory: [
+          { sku: 'RM-FLOUR', name: 'Flour (Rice/Urad Mix)', type: 'RAW', qty: 160, unit: 'kg', wac: 43.125 },
+          { sku: 'RM-OIL', name: 'Cooking Oil', type: 'RAW', qty: 30, unit: 'L', wac: 140.00 },
+          { sku: 'RM-SPICE', name: 'Salt & Spice Mix', type: 'RAW', qty: 5, unit: 'kg', wac: 200.00 },
+          { sku: 'PKG-POUCH', name: '200g Pouch', type: 'PKG', qty: 500, unit: 'pcs', wac: 2.50 },
+          { sku: 'PKG-CARTON', name: 'Carton (20 pkts)', type: 'PKG', qty: 30, unit: 'ctn', wac: 15.00 },
+          { sku: 'MRK-200', name: 'Murukku 200g', type: 'FG', qty: 50, unit: 'pkt', wac: 30.00 }
+        ],
+        kpis: [
+          { label: 'Flour On Hand', value: '160.0 kg', sub: '+60 kg received', tone: 'emerald' },
+          { label: 'Updated Flour WAC', value: '₹43.1250/kg', sub: 'Prev ₹42.0000/kg', tone: 'primary' },
+          { label: 'Receipt Value', value: '₹2,700.00', sub: 'Batch created & posted', tone: 'neutral' }
+        ],
+        contextHtml: `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:14px;">Weighted Average Cost Audit Proof</strong>
+            <span class="badge badge-emerald mono">POSTED • ATOMIC</span>
+          </div>
+          <p style="margin:0; font-size:13px; color:var(--text-secondary);">
+            Existing Value: <strong class="mono">100 × ₹42.00 = ₹4,200.00</strong> + Receipt: <strong class="mono">60 × ₹45.00 = ₹2,700.00</strong>
+            = <strong class="mono">₹6,900.00 ÷ 160 kg = ₹43.1250/kg</strong>.
+          </p>
+        `,
+        movements: [
+          { ref: 'PR-2627-0001', type: 'PURCHASE_RECEIPT', text: 'RM-FLOUR +60.0 kg @ ₹45.00/kg → New WAC ₹43.1250/kg', badge: 'badge-emerald' }
+        ]
+      },
+      {
+        num: 2,
+        short: 'BOM Issue',
+        role: 'Production Supervisor',
+        docRef: 'RUN-2627-0001',
+        title: 'Step 2: Production Run & Material Issue',
+        desc: 'Supervisor starts Production Run RUN-2627-0001 for 200 packets of Murukku 200g. Standard BOM quantities load automatically, but actual Cooking Oil issued is 10.5 L vs 10.0 L standard (+5.0% variance).',
+        facts: [
+          { label: 'Planned Batch', value: '200 pkts (BOM v1)' },
+          { label: 'Flour & Spice Issued', value: '40.0 kg & 1.2 kg (0% var)' },
+          { label: 'Oil Issued (Flagged)', value: '10.5 L vs 10.0 L (+5.0%)' },
+          { label: 'Packaging Issued', value: '200 Pouches, 10 Cartons' }
+        ],
+        highlights: ['RM-FLOUR', 'RM-OIL', 'RM-SPICE', 'PKG-POUCH', 'PKG-CARTON'],
+        inventory: [
+          { sku: 'RM-FLOUR', name: 'Flour (Rice/Urad Mix)', type: 'RAW', qty: 120, unit: 'kg', wac: 43.125 },
+          { sku: 'RM-OIL', name: 'Cooking Oil', type: 'RAW', qty: 19.5, unit: 'L', wac: 140.00 },
+          { sku: 'RM-SPICE', name: 'Salt & Spice Mix', type: 'RAW', qty: 3.8, unit: 'kg', wac: 200.00 },
+          { sku: 'PKG-POUCH', name: '200g Pouch', type: 'PKG', qty: 300, unit: 'pcs', wac: 2.50 },
+          { sku: 'PKG-CARTON', name: 'Carton (20 pkts)', type: 'PKG', qty: 20, unit: 'ctn', wac: 15.00 },
+          { sku: 'MRK-200', name: 'Murukku 200g', type: 'FG', qty: 50, unit: 'pkt', wac: 30.00 }
+        ],
+        kpis: [
+          { label: 'Raw Material Issued', value: '₹3,435.00', sub: 'Flour ₹1,725 + Oil ₹1,470 + Spice ₹240', tone: 'primary' },
+          { label: 'Oil Variance', value: '+5.00%', sub: 'FLAGGED (>3% tolerance)', tone: 'amber' },
+          { label: 'Run Status', value: 'IN_PROGRESS', sub: 'Materials deducted atomically', tone: 'neutral' }
+        ],
+        contextHtml: `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:14px;">BOM Consumption Variance Alert</strong>
+            <span class="badge badge-amber">Oil +5.0% Flagged</span>
+          </div>
+          <p style="margin:0; font-size:13px; color:var(--text-secondary);">
+            <code>BOM_TOLERANCE_PERCENT = 3%</code>. Oil actual <strong>10.5 L</strong> vs standard <strong>10.0 L</strong> triggers
+            <code>is_variance_flagged = True</code>. Standard BOM quantities remain locked and never auto-adjust.
+          </p>
+        `,
+        movements: [
+          { ref: 'RUN-2627-0001', type: 'PRODUCTION_ISSUE', text: 'Flour -40 kg | Oil -10.5 L (+5% FLAGGED) | Spice -1.2 kg', badge: 'badge-amber' },
+          { ref: 'RUN-2627-0001', type: 'PRODUCTION_ISSUE', text: '200g Pouches -200 pcs | Cartons -10 ctn', badge: 'badge-amber' }
+        ]
+      },
+      {
+        num: 3,
+        short: 'Costing',
+        role: 'Production Supervisor',
+        docRef: 'RUN-2627-0001',
+        title: 'Step 3: Output Recording, Yield Flag & Costing',
+        desc: 'Supervisor records 188 good packets, 6 damaged pouches, and 9 cartons used, plus Labour (₹1,200) and Power/Gas (₹600). Yield variance is -6.0% (FLAGGED). Finished goods rise to 238 packets.',
+        facts: [
+          { label: 'Good Output / Yield', value: '188 pkts (-6.0% FLAGGED)' },
+          { label: 'Damaged / Cartons', value: '6 pouches • 9 ctn (180 cap)' },
+          { label: 'Total Run Cost', value: '₹5,885.00 (₹5,855 output basis)' },
+          { label: 'Cost / Packet & Margin', value: '₹31.30 / pkt • 37.4% margin' }
+        ],
+        highlights: ['MRK-200'],
+        inventory: [
+          { sku: 'RM-FLOUR', name: 'Flour (Rice/Urad Mix)', type: 'RAW', qty: 120, unit: 'kg', wac: 43.125 },
+          { sku: 'RM-OIL', name: 'Cooking Oil', type: 'RAW', qty: 19.5, unit: 'L', wac: 140.00 },
+          { sku: 'RM-SPICE', name: 'Salt & Spice Mix', type: 'RAW', qty: 3.8, unit: 'kg', wac: 200.00 },
+          { sku: 'PKG-POUCH', name: '200g Pouch', type: 'PKG', qty: 300, unit: 'pcs', wac: 2.50 },
+          { sku: 'PKG-CARTON', name: 'Carton (20 pkts)', type: 'PKG', qty: 20, unit: 'ctn', wac: 15.00 },
+          { sku: 'MRK-200', name: 'Murukku 200g', type: 'FG', qty: 238, unit: 'pkt', wac: 31.03 }
+        ],
+        kpis: [
+          { label: 'Finished Goods Stock', value: '238 pkts', sub: '50 opening + 188 produced', tone: 'emerald' },
+          { label: 'Yield Variance', value: '-6.00%', sub: '188 vs 200 planned (FLAGGED)', tone: 'amber' },
+          { label: 'Run Cost / Packet', value: '₹31.30', sub: 'Selling ₹50 → 37.4% margin', tone: 'primary' }
+        ],
+        contextHtml: `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="font-size:14px;">Production Cost Breakdown (₹5,885.00 Issued / ₹5,855.00 Output Basis)</strong>
+            <span class="badge badge-amber">9 ctn × 20 = 180 cap vs 188 pkts</span>
+          </div>
+          <div class="stacked-bar" title="Cost Composition">
+            <div style="width:58.4%; background:#4338ca;"></div>
+            <div style="width:11.0%; background:#0284c7;"></div>
+            <div style="width:20.4%; background:#059669;"></div>
+            <div style="width:10.2%; background:#d97706;"></div>
+          </div>
+          <div class="fact-list" style="margin-top:8px;">
+            <div class="fact-item"><span>Raw Materials (58.4%)</span><strong class="mono">₹3,435.00</strong></div>
+            <div class="fact-item"><span>Packaging Issued (11.0%)</span><strong class="mono">₹650.00 (₹620 used)</strong></div>
+            <div class="fact-item"><span>Labour Cost (20.4%)</span><strong class="mono">₹1,200.00</strong></div>
+            <div class="fact-item"><span>Power &amp; Gas (10.2%)</span><strong class="mono">₹600.00</strong></div>
+          </div>
+        `,
+        movements: [
+          { ref: 'RUN-2627-0001', type: 'PRODUCTION_OUTPUT', text: 'MRK-200 +188 pkts (Yield -6% FLAGGED, 6 damaged pouches)', badge: 'badge-emerald' }
+        ]
+      },
+      {
+        num: 4,
+        short: 'Order A',
+        role: 'Salesman A',
+        docRef: 'SO-2627-0001',
+        title: 'Step 4: Salesman A Submits Mobile Order',
+        desc: 'Salesman A logs into the mobile-first interface (seeing only assigned Retailer A in Chennai, Tamil Nadu) and submits order SO-2627-0001 for 150 packets of Murukku 200g at ₹50/packet.',
+        facts: [
+          { label: 'Customer', value: 'Retailer A (Chennai, TN)' },
+          { label: 'Ordered Quantity', value: '150 pkts × ₹50.00 = ₹7,500' },
+          { label: 'Estimated GST (5%)', value: '₹375.00 → Total ₹7,875.00' },
+          { label: 'Order Status', value: 'SUBMITTED (Pending Admin)' }
+        ],
+        highlights: [],
+        inventory: [
+          { sku: 'RM-FLOUR', name: 'Flour (Rice/Urad Mix)', type: 'RAW', qty: 120, unit: 'kg', wac: 43.125 },
+          { sku: 'RM-OIL', name: 'Cooking Oil', type: 'RAW', qty: 19.5, unit: 'L', wac: 140.00 },
+          { sku: 'RM-SPICE', name: 'Salt & Spice Mix', type: 'RAW', qty: 3.8, unit: 'kg', wac: 200.00 },
+          { sku: 'PKG-POUCH', name: '200g Pouch', type: 'PKG', qty: 300, unit: 'pcs', wac: 2.50 },
+          { sku: 'PKG-CARTON', name: 'Carton (20 pkts)', type: 'PKG', qty: 20, unit: 'ctn', wac: 15.00 },
+          { sku: 'MRK-200', name: 'Murukku 200g', type: 'FG', qty: 238, unit: 'pkt', wac: 31.03 }
+        ],
+        kpis: [
+          { label: 'Stock Check Preview', value: '238 ≥ 150', sub: 'Sufficient FG available', tone: 'emerald' },
+          { label: 'Order Value (incl. GST)', value: '₹7,875.00', sub: 'Stock not deducted until dispatch', tone: 'primary' },
+          { label: 'Data Isolation', value: 'RET-A Only', sub: 'Distributor B hidden from Salesman A', tone: 'neutral' }
+        ],
+        contextHtml: `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:14px;">Sales Order Lifecycle</strong>
+            <span class="badge badge-sky mono">DRAFT → SUBMITTED</span>
+          </div>
+          <p style="margin:0; font-size:13px; color:var(--text-secondary);">
+            Submitting an order records an AuditLog entry without reducing stock. Inventory is only deducted when Admin approves, posts the immutable GST invoice, and dispatches goods.
+          </p>
+        `,
+        movements: [
+          { ref: 'SO-2627-0001', type: 'BUSINESS_EVENT', text: 'Order submitted by salesman_a: Retailer A, 150 pkts (₹7,875.00)', badge: 'badge-sky' }
+        ]
+      },
+      {
+        num: 5,
+        short: 'Invoice & Dispatch',
+        role: 'Factory Admin',
+        docRef: 'INV-2627-0001',
+        title: 'Step 5: Approval, Intra-State GST Invoice & Dispatch',
+        desc: 'Admin approves SO-2627-0001, posts immutable invoice INV-2627-0001 (TN→TN intra-state: CGST 2.5% + SGST 2.5%), and dispatches 150 packets — reducing finished goods stock from 238 to 88 packets.',
+        facts: [
+          { label: 'Invoice Number', value: 'INV-2627-0001 (POSTED)' },
+          { label: 'GST Split (TN → TN)', value: 'CGST ₹187.50 + SGST ₹187.50' },
+          { label: 'Invoice Total', value: '₹7,875.00 (Receivable Created)' },
+          { label: 'FG Stock After Dispatch', value: '238 - 150 = 88 packets' }
+        ],
+        highlights: ['MRK-200'],
+        inventory: [
+          { sku: 'RM-FLOUR', name: 'Flour (Rice/Urad Mix)', type: 'RAW', qty: 120, unit: 'kg', wac: 43.125 },
+          { sku: 'RM-OIL', name: 'Cooking Oil', type: 'RAW', qty: 19.5, unit: 'L', wac: 140.00 },
+          { sku: 'RM-SPICE', name: 'Salt & Spice Mix', type: 'RAW', qty: 3.8, unit: 'kg', wac: 200.00 },
+          { sku: 'PKG-POUCH', name: '200g Pouch', type: 'PKG', qty: 300, unit: 'pcs', wac: 2.50 },
+          { sku: 'PKG-CARTON', name: 'Carton (20 pkts)', type: 'PKG', qty: 20, unit: 'ctn', wac: 15.00 },
+          { sku: 'MRK-200', name: 'Murukku 200g', type: 'FG', qty: 88, unit: 'pkt', wac: 31.03 }
+        ],
+        kpis: [
+          { label: 'FG Remaining', value: '88 pkts', sub: '150 pkts dispatched', tone: 'primary' },
+          { label: 'Intra-State GST', value: '₹375.00', sub: 'CGST ₹187.50 + SGST ₹187.50', tone: 'emerald' },
+          { label: 'Retailer A Due', value: '₹7,875.00', sub: '0–30 days bucket', tone: 'neutral' }
+        ],
+        contextHtml: `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:14px;">GST Tax Invoice INV-2627-0001 (Immutable)</strong>
+            <span class="badge badge-emerald mono">DISPATCHED</span>
+          </div>
+          <div class="fact-list">
+            <div class="fact-item"><span>Taxable Amount (150 × ₹50)</span><strong class="mono">₹7,500.00</strong></div>
+            <div class="fact-item"><span>CGST (2.5%) + SGST (2.5%)</span><strong class="mono">₹187.50 + ₹187.50</strong></div>
+          </div>
+        `,
+        movements: [
+          { ref: 'DSP-2627-0001', type: 'SALES_DISPATCH', text: 'MRK-200 -150 pkts to Retailer A (INV-2627-0001 posted)', badge: 'badge-rose' }
+        ]
+      },
+      {
+        num: 6,
+        short: 'Shortage Block',
+        role: 'Salesman B → Admin',
+        docRef: 'SO-2627-0002',
+        title: 'Step 6: Inter-State Order & Overselling Prevention',
+        desc: 'Salesman B orders 120 packets for Distributor B in Bangalore (Karnataka — inter-state IGST 5%). When Admin tries to approve, the engine detects only 88 packets available and blocks approval with a 32-packet shortage error.',
+        facts: [
+          { label: 'Customer', value: 'Distributor B (Bangalore, KA)' },
+          { label: 'Requested vs Available', value: '120 pkts vs 88 pkts' },
+          { label: 'Shortage Detected', value: '32 packets (BLOCKED)' },
+          { label: 'Inter-State Tax Rule', value: 'Would apply IGST 5% (TN→KA)' }
+        ],
+        highlights: ['MRK-200'],
+        inventory: [
+          { sku: 'RM-FLOUR', name: 'Flour (Rice/Urad Mix)', type: 'RAW', qty: 120, unit: 'kg', wac: 43.125 },
+          { sku: 'RM-OIL', name: 'Cooking Oil', type: 'RAW', qty: 19.5, unit: 'L', wac: 140.00 },
+          { sku: 'RM-SPICE', name: 'Salt & Spice Mix', type: 'RAW', qty: 3.8, unit: 'kg', wac: 200.00 },
+          { sku: 'PKG-POUCH', name: '200g Pouch', type: 'PKG', qty: 300, unit: 'pcs', wac: 2.50 },
+          { sku: 'PKG-CARTON', name: 'Carton (20 pkts)', type: 'PKG', qty: 20, unit: 'ctn', wac: 15.00 },
+          { sku: 'MRK-200', name: 'Murukku 200g', type: 'FG', qty: 88, unit: 'pkt', wac: 31.03 }
+        ],
+        kpis: [
+          { label: 'Requested Qty', value: '120 pkts', sub: 'SO-2627-0002 (SUBMITTED)', tone: 'neutral' },
+          { label: 'Shortage', value: '32 pkts', sub: 'Only 88 pkts in stock', tone: 'rose' },
+          { label: 'Oversell Guard', value: 'BLOCKED', sub: 'ValueError: Insufficient FG stock', tone: 'rose' }
+        ],
+        contextHtml: `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:14px; color:var(--rose);">Approval Guard Triggered — Zero Silent Overselling</strong>
+            <span class="badge badge-rose mono">HTTP 400 / ValueError</span>
+          </div>
+          <p style="margin:0; font-size:13px; color:var(--text-secondary);">
+            <code>SalesService.approve_order()</code> refuses approval: <em>"Insufficient finished goods stock for Murukku 200g: requested 120, available 88."</em>
+            Requires a new production run or partial order adjustment.
+          </p>
+        `,
+        movements: [
+          { ref: 'SO-2627-0002', type: 'GUARD_BLOCKED', text: 'Distributor B (KA) 120 pkts blocked — 32 pkts short (88 avail)', badge: 'badge-rose' }
+        ]
+      },
+      {
+        num: 7,
+        short: 'FIFO Payment',
+        role: 'Factory Admin',
+        docRef: 'PAY-2627-0001',
+        title: 'Step 7: Payment Recording & FIFO Auto-Allocation',
+        desc: 'Admin records a ₹4,000.00 Bank Transfer payment from Retailer A. PaymentService posts the payment and auto-allocates it FIFO against INV-2627-0001 (₹7,875.00), leaving ₹3,875.00 outstanding.',
+        facts: [
+          { label: 'Payment Mode', value: 'BANK_TRANSFER • ₹4,000.00' },
+          { label: 'FIFO Allocated', value: '₹4,000.00 → INV-2627-0001' },
+          { label: 'Unallocated Amount', value: '₹0.00' },
+          { label: 'Remaining Receivable', value: '₹3,875.00 (0–30 days)' }
+        ],
+        highlights: [],
+        inventory: [
+          { sku: 'RM-FLOUR', name: 'Flour (Rice/Urad Mix)', type: 'RAW', qty: 120, unit: 'kg', wac: 43.125 },
+          { sku: 'RM-OIL', name: 'Cooking Oil', type: 'RAW', qty: 19.5, unit: 'L', wac: 140.00 },
+          { sku: 'RM-SPICE', name: 'Salt & Spice Mix', type: 'RAW', qty: 3.8, unit: 'kg', wac: 200.00 },
+          { sku: 'PKG-POUCH', name: '200g Pouch', type: 'PKG', qty: 300, unit: 'pcs', wac: 2.50 },
+          { sku: 'PKG-CARTON', name: 'Carton (20 pkts)', type: 'PKG', qty: 20, unit: 'ctn', wac: 15.00 },
+          { sku: 'MRK-200', name: 'Murukku 200g', type: 'FG', qty: 88, unit: 'pkt', wac: 31.03 }
+        ],
+        kpis: [
+          { label: 'Invoiced (RET-A)', value: '₹7,875.00', sub: 'INV-2627-0001', tone: 'neutral' },
+          { label: 'Collected', value: '₹4,000.00', sub: 'FIFO auto-allocated', tone: 'emerald' },
+          { label: 'Outstanding Balance', value: '₹3,875.00', sub: 'Ageing: 0–30 days', tone: 'primary' }
+        ],
+        contextHtml: `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:14px;">CustomerReceivable Ledger — Retailer A</strong>
+            <span class="badge badge-emerald mono">PARTIALLY PAID</span>
+          </div>
+          <div class="fact-list">
+            <div class="fact-item"><span>0–30 Days Bucket</span><strong class="mono">₹3,875.00</strong></div>
+            <div class="fact-item"><span>31+ Days Overdue</span><strong class="mono">₹0.00</strong></div>
+          </div>
+        `,
+        movements: [
+          { ref: 'PAY-2627-0001', type: 'PAYMENT_ALLOC', text: 'Retailer A ₹4,000.00 Bank Transfer → INV-2627-0001 (Due ₹3,875.00)', badge: 'badge-emerald' }
+        ]
+      },
+      {
+        num: 8,
+        short: 'Audit & Reports',
+        role: 'Accountant / Auditor',
+        docRef: 'AUDIT-COMPLETE',
+        title: 'Step 8: Complete Traceability & Compliance Audit',
+        desc: 'Accountant logs in (read-only) to inspect the immutable StockMovement ledger, export GST Outward Summary & Stock Ledger reports, and trace every state transition via AuditLog and BusinessEvent timelines.',
+        facts: [
+          { label: 'Flour Traceability', value: '100 + 60 - 40 = 120 kg' },
+          { label: 'FG Traceability', value: '50 + 188 - 150 = 88 pkts' },
+          { label: 'GST Output Liability', value: 'CGST ₹187.50 + SGST ₹187.50' },
+          { label: 'Audit Access', value: 'Read-Only • Tamper-Evident' }
+        ],
+        highlights: [],
+        inventory: [
+          { sku: 'RM-FLOUR', name: 'Flour (Rice/Urad Mix)', type: 'RAW', qty: 120, unit: 'kg', wac: 43.125 },
+          { sku: 'RM-OIL', name: 'Cooking Oil', type: 'RAW', qty: 19.5, unit: 'L', wac: 140.00 },
+          { sku: 'RM-SPICE', name: 'Salt & Spice Mix', type: 'RAW', qty: 3.8, unit: 'kg', wac: 200.00 },
+          { sku: 'PKG-POUCH', name: '200g Pouch', type: 'PKG', qty: 300, unit: 'pcs', wac: 2.50 },
+          { sku: 'PKG-CARTON', name: 'Carton (20 pkts)', type: 'PKG', qty: 20, unit: 'ctn', wac: 15.00 },
+          { sku: 'MRK-200', name: 'Murukku 200g', type: 'FG', qty: 88, unit: 'pkt', wac: 31.03 }
+        ],
+        kpis: [
+          { label: 'Audit Trail', value: '100% Linked', sub: 'Source doc → StockMovement', tone: 'emerald' },
+          { label: 'Flagged Variances', value: '2 Alerts', sub: 'Oil +5%, Yield -6%', tone: 'amber' },
+          { label: 'Reports Ready', value: '17 Types', sub: 'CSV / Excel / PDF', tone: 'primary' }
+        ],
+        contextHtml: `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:14px;">End-to-End Benchmark Verification Passed</strong>
+            <span class="badge badge-emerald mono">pytest test_benchmark.py ✓</span>
+          </div>
+          <p style="margin:0; font-size:13px; color:var(--text-secondary);">
+            Every rupee and gram reconciles across Purchase → Production → Costing → Sales → GST → Dispatch → Payment → Audit.
+          </p>
+        `,
+        movements: [
+          { ref: 'AUDIT-CHECK', type: 'REPORT_EXPORT', text: 'Accountant verified Stock Ledger, GST Outward & Variance Reports', badge: 'badge-primary' }
+        ]
+      }
+    ];
+
+    let currentStep = 0;
+    let autoPlayTimer = null;
+
+    const formatINR = (val, decimals = 2) => {
+      return '₹' + Number(val).toLocaleString('en-IN', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    };
+
+    function renderSimulator() {
+      const step = BENCHMARK_STEPS[currentStep];
+
+      // Stepper rail
+      const rail = document.getElementById('stepperRail');
+      rail.innerHTML = BENCHMARK_STEPS.map((s, idx) => {
+        const cls = idx === currentStep ? 'active' : (idx < currentStep ? 'done' : '');
+        const prefix = idx < currentStep ? '✓ ' : '';
+        return `
+          <button class="step-pill ${cls}" data-step="${idx}" role="tab" aria-selected="${idx === currentStep}">
+            <span class="step-num">${prefix}Step ${s.num}</span>
+            <span class="step-label">${s.short}</span>
+          </button>
+        `;
+      }).join('');
+
+      rail.querySelectorAll('.step-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopAutoPlay();
+          currentStep = Number(btn.dataset.step);
+          renderSimulator();
+        });
+      });
+
+      // Left narrative
+      document.getElementById('stepRoleBadge').textContent = 'Role: ' + step.role;
+      document.getElementById('stepDocRef').textContent = step.docRef;
+      document.getElementById('stepTitle').textContent = step.title;
+      document.getElementById('stepDescription').textContent = step.desc;
+      document.getElementById('stepFacts').innerHTML = step.facts.map(f => `
+        <div class="fact-item">
+          <span>${f.label}</span>
+          <strong class="mono">${f.value}</strong>
+        </div>
+      `).join('');
+
+      // Cumulative movements up to current step
+      const allMovements = [];
+      for (let i = currentStep; i >= 0; i--) {
+        BENCHMARK_STEPS[i].movements.forEach(m => {
+          allMovements.push({ ...m, isCurrent: i === currentStep });
+        });
+      }
+      document.getElementById('movementCount').textContent = `${allMovements.length} entries`;
+      document.getElementById('movementFeed').innerHTML = allMovements.map(m => `
+        <div class="feed-item ${m.isCurrent ? 'new-entry' : ''}">
+          <div>
+            <div style="display:flex; align-items:center; gap:7px; margin-bottom:2px;">
+              <span class="mono" style="font-weight:700; font-size:12px;">${m.ref}</span>
+              <span class="badge ${m.badge}" style="padding:2px 7px; font-size:10.5px;">${m.type}</span>
+            </div>
+            <div style="color:var(--text-secondary); font-size:12.5px;">${m.text}</div>
+          </div>
+        </div>
+      `).join('');
+
+      // Inventory table
+      let totalValue = 0;
+      const tbody = document.getElementById('inventoryTableBody');
+      tbody.innerHTML = step.inventory.map(item => {
+        const val = item.qty * item.wac;
+        totalValue += val;
+        const isHl = step.highlights.includes(item.sku);
+        const typeBadge = item.type === 'RAW'
+          ? '<span class="badge badge-sky" style="font-size:10.5px; padding:2px 7px;">RAW</span>'
+          : item.type === 'PKG'
+            ? '<span class="badge badge-amber" style="font-size:10.5px; padding:2px 7px;">PKG</span>'
+            : '<span class="badge badge-emerald" style="font-size:10.5px; padding:2px 7px;">FG</span>';
+        return `
+          <tr class="${isHl ? 'row-highlight' : ''}">
+            <td>
+              <strong style="font-size:12.5px;">${item.name}</strong>
+              <div class="mono" style="font-size:11px; color:var(--text-muted);">${item.sku}</div>
+            </td>
+            <td>${typeBadge}</td>
+            <td class="right mono"><strong>${item.qty}</strong> ${item.unit}</td>
+            <td class="right mono">${formatINR(item.wac, item.sku === 'RM-FLOUR' && item.wac === 43.125 ? 4 : 2)}</td>
+            <td class="right mono"><strong>${formatINR(val)}</strong></td>
+          </tr>
+        `;
+      }).join('');
+      document.getElementById('totalInvVal').textContent = `Total Value: ${formatINR(totalValue)}`;
+
+      // KPIs
+      const toneColor = {
+        neutral: 'var(--text)',
+        primary: 'var(--primary)',
+        emerald: 'var(--emerald)',
+        amber: 'var(--amber)',
+        rose: 'var(--rose)'
+      };
+      document.getElementById('simKpiGrid').innerHTML = step.kpis.map(k => `
+        <div class="kpi-box">
+          <span>${k.label}</span>
+          <strong class="mono" style="color:${toneColor[k.tone]}">${k.value}</strong>
+          <small>${k.sub}</small>
+        </div>
+      `).join('');
+
+      document.getElementById('simContextCard').innerHTML = step.contextHtml;
+
+      document.getElementById('btnPrevStep').disabled = currentStep === 0;
+      document.getElementById('btnNextStep').disabled = currentStep === BENCHMARK_STEPS.length - 1;
+    }
+
+    function stopAutoPlay() {
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+        document.getElementById('btnAutoPlay').textContent = '▶ Auto-Play';
+      }
+    }
+
+    document.getElementById('btnPrevStep').addEventListener('click', () => {
+      stopAutoPlay();
+      if (currentStep > 0) { currentStep--; renderSimulator(); }
+    });
+    document.getElementById('btnNextStep').addEventListener('click', () => {
+      stopAutoPlay();
+      if (currentStep < BENCHMARK_STEPS.length - 1) { currentStep++; renderSimulator(); }
+    });
+    document.getElementById('btnResetSim').addEventListener('click', () => {
+      stopAutoPlay();
+      currentStep = 0;
+      renderSimulator();
+    });
+    document.getElementById('btnAutoPlay').addEventListener('click', () => {
+      if (autoPlayTimer) {
+        stopAutoPlay();
+        return;
+      }
+      if (currentStep === BENCHMARK_STEPS.length - 1) currentStep = 0;
+      renderSimulator();
+      document.getElementById('btnAutoPlay').textContent = '⏸ Pause';
+      autoPlayTimer = setInterval(() => {
+        if (currentStep < BENCHMARK_STEPS.length - 1) {
+          currentStep++;
+          renderSimulator();
+        } else {
+          stopAutoPlay();
+        }
+      }, 2600);
+    });
+
+    // =========================================================================
+    // 3. WHAT-IF PLAYGROUND CALCULATORS
+    // =========================================================================
+    function updateWacCalc() {
+      const qty = Number(document.getElementById('wacQty').value);
+      const rate = Number(document.getElementById('wacRate').value);
+      const newQty = 100 + qty;
+      const totalVal = 4200 + qty * rate;
+      const newWac = totalVal / newQty;
+      document.getElementById('wacQtyOut').textContent = `${qty} kg`;
+      document.getElementById('wacRateOut').textContent = `${formatINR(rate)}/kg`;
+      document.getElementById('wacNewQty').textContent = `${newQty.toFixed(2)} kg`;
+      document.getElementById('wacNewVal').textContent = formatINR(totalVal);
+      document.getElementById('wacResult').textContent = `${formatINR(newWac, 4)} / kg`;
+    }
+
+    function updateVarianceCalc() {
+      const oil = Number(document.getElementById('varOil').value);
+      const yld = Number(document.getElementById('varYield').value);
+      const oilPct = ((oil - 10.0) / 10.0) * 100;
+      const yldPct = ((yld - 200) / 200) * 100;
+      const oilFlag = Math.abs(oilPct) > 3;
+      const yldFlag = Math.abs(yldPct) > 3;
+      document.getElementById('varOilOut').textContent = `${oil.toFixed(1)} L`;
+      document.getElementById('varYieldOut').textContent = `${yld} pkts`;
+      document.getElementById('varOilPct').textContent = `${oilPct >= 0 ? '+' : ''}${oilPct.toFixed(2)}% ${oilFlag ? '(FLAGGED)' : '(OK)'}`;
+      document.getElementById('varOilPct').style.color = oilFlag ? 'var(--amber)' : 'var(--emerald)';
+      document.getElementById('varYieldPct').textContent = `${yldPct >= 0 ? '+' : ''}${yldPct.toFixed(2)}% ${yldFlag ? '(FLAGGED)' : '(OK)'}`;
+      document.getElementById('varYieldPct').style.color = yldFlag ? 'var(--amber)' : 'var(--emerald)';
+
+      const badge = document.getElementById('varBadge');
+      if (oilFlag || yldFlag) {
+        badge.className = 'badge badge-rose';
+        badge.textContent = 'Flagged (>3% Tolerance)';
+      } else {
+        badge.className = 'badge badge-emerald';
+        badge.textContent = 'Within ±3% Tolerance';
+      }
+    }
+
+    function updateGstCalc() {
+      const state = document.getElementById('gstCustomer').value;
+      const qty = Number(document.getElementById('gstQty').value);
+      const taxable = qty * 50;
+      const gst = taxable * 0.05;
+      const total = taxable + gst;
+      document.getElementById('gstQtyOut').textContent = `${qty} pkts`;
+      document.getElementById('gstTaxable').textContent = formatINR(taxable);
+      if (state === 'TN') {
+        document.getElementById('gstTaxLabel').textContent = 'CGST (2.5%) + SGST (2.5%)';
+        document.getElementById('gstTaxAmt').textContent = `${formatINR(gst / 2)} + ${formatINR(gst / 2)}`;
+      } else {
+        document.getElementById('gstTaxLabel').textContent = 'IGST (5.0% Inter-State)';
+        document.getElementById('gstTaxAmt').textContent = formatINR(gst);
+      }
+      document.getElementById('gstTotal').textContent = formatINR(total);
+
+      const gate = document.getElementById('gstGateBadge');
+      if (qty > 88) {
+        gate.className = 'badge badge-rose';
+        gate.textContent = `BLOCKED (Short ${qty - 88})`;
+      } else {
+        gate.className = 'badge badge-emerald';
+        gate.textContent = `APPROVED (${88 - qty} left)`;
+      }
+    }
+
+    ['wacQty', 'wacRate'].forEach(id => document.getElementById(id).addEventListener('input', updateWacCalc));
+    ['varOil', 'varYield'].forEach(id => document.getElementById(id).addEventListener('input', updateVarianceCalc));
+    ['gstCustomer', 'gstQty'].forEach(id => document.getElementById(id).addEventListener('input', updateGstCalc));
+
+    // =========================================================================
+    // 4. ROLE-BASED WORKSPACE SWITCHER
+    // =========================================================================
+    const ROLES = [
+      {
+        id: 'owner',
+        label: 'Owner',
+        code: 'OWNER',
+        title: 'Owner — Executive Oversight',
+        desc: 'Full visibility across revenue, production margins, stock valuation, receivable ageing, flagged variances, and audit trails.',
+        email: 'owner@nit-snacks.com',
+        route: '/dashboard/owner',
+        perms: [
+          { ok: true, text: 'Full access to dashboards, approvals & BOM sign-off' },
+          { ok: true, text: 'View product margins, wastage & variance alerts' },
+          { ok: true, text: 'Inspect audit logs, business events & all 17 reports' },
+          { ok: false, text: 'Posted StockMovements & Invoices remain immutable' }
+        ],
+        cards: [
+          { k: 'Murukku 200g Cost / Pkt', v: '₹31.30', note: '37.4% gross margin @ ₹50' },
+          { k: 'Open Variance Flags', v: '2 Alerts', note: 'Oil +5.0% • Yield -6.0%' },
+          { k: 'Receivable Balance', v: '₹3,875.00', note: 'Retailer A (0–30 days)' }
+        ],
+        tableTitle: 'Executive Health Summary',
+        tableRows: [
+          ['INV-2627-0001 (Retailer A)', '₹7,875.00', 'Partially Paid (₹3,875 due)'],
+          ['RUN-2627-0001 (MRK-200)', '188 pkts', 'Completed (-6% yield flagged)'],
+          ['SO-2627-0002 (Distributor B)', '120 pkts', 'Held (32 pkt shortage)']
+        ]
+      },
+      {
+        id: 'admin',
+        label: 'Factory Admin',
+        code: 'FACTORY_ADMIN',
+        title: 'Factory Admin — Orders, Purchases & Cash',
+        desc: 'Controls procurement receipts, sales order approvals, GST invoicing, dispatches, FIFO payments, and master data setup.',
+        email: 'admin@nit-snacks.com',
+        route: '/dashboard/admin',
+        perms: [
+          { ok: true, text: 'Create & post Purchase Receipts (triggers WAC update)' },
+          { ok: true, text: 'Approve sales orders, generate GST invoices & dispatch' },
+          { ok: true, text: 'Record payments with FIFO invoice auto-allocation' },
+          { ok: false, text: 'Cannot modify or delete AuditLog records' }
+        ],
+        cards: [
+          { k: 'Pending Approval Orders', v: '1 Held', note: 'SO-2627-0002 needs +32 pkts' },
+          { k: 'Invoices Posted', v: 'INV-2627-0001', note: 'CGST ₹187.50 + SGST ₹187.50' },
+          { k: 'Last Purchase Receipt', v: 'PR-2627-0001', note: '60 kg Flour @ ₹45/kg' }
+        ],
+        tableTitle: 'Admin Action Queue',
+        tableRows: [
+          ['SO-2627-0001 • Retailer A', '150 pkts', 'Invoiced & Dispatched'],
+          ['SO-2627-0002 • Distributor B', '120 pkts', 'Blocked (88 avail)'],
+          ['PAY-2627-0001 • Bank Transfer', '₹4,000.00', 'Auto-Allocated FIFO']
+        ]
+      },
+      {
+        id: 'supervisor',
+        label: 'Production Supervisor',
+        code: 'PRODUCTION_SUPERVISOR',
+        title: 'Production Supervisor — Shop Floor & BOM',
+        desc: 'Runs production batches, checks material availability, issues raw/packaging materials, records actual output & waste, and submits run costing.',
+        email: 'supervisor@nit-snacks.com',
+        route: '/dashboard/production',
+        perms: [
+          { ok: true, text: 'Create & execute Production Runs from versioned BOMs' },
+          { ok: true, text: 'Issue raw/packaging stock & record output/damaged pouches' },
+          { ok: true, text: 'Input labour & power/gas costs for per-packet costing' },
+          { ok: false, text: 'Blocked from Sales Orders, Invoices & Payments APIs' }
+        ],
+        cards: [
+          { k: 'Active BOM', v: 'MRK-200 v1', note: '200 pkts/batch standard' },
+          { k: 'Good Output Recorded', v: '188 pkts', note: '6 damaged pouches logged' },
+          { k: 'Carton Check', v: '9 Cartons', note: '180 capacity vs 188 pkts' }
+        ],
+        tableTitle: 'Shop Floor Material Issues',
+        tableRows: [
+          ['RM-FLOUR (Std 40 kg)', '40.0 kg', '0.0% Variance (OK)'],
+          ['RM-OIL (Std 10.0 L)', '10.5 L', '+5.0% Variance (FLAGGED)'],
+          ['RM-SPICE (Std 1.2 kg)', '1.2 kg', '0.0% Variance (OK)']
+        ]
+      },
+      {
+        id: 'accountant',
+        label: 'Accountant / Auditor',
+        code: 'ACCOUNTANT',
+        title: 'Accountant — Read-Only Audit & GST',
+        desc: 'Read-only financial & compliance workspace for GST filings (GSTR-1 / GSTR-3B), stock ledger reconciliation, variance audit, and report exports.',
+        email: 'accountant@nit-snacks.com',
+        route: '/dashboard/accountant',
+        perms: [
+          { ok: true, text: 'Read-only access to all financial, GST & inventory ledgers' },
+          { ok: true, text: 'Generate all 17 reports (CSV, Excel, PDF)' },
+          { ok: true, text: 'Query entity-level AuditLog & BusinessEvent timelines' },
+          { ok: false, text: 'Strictly read-only — cannot post or mutate transactions' }
+        ],
+        cards: [
+          { k: 'Outward Taxable Supply', v: '₹7,500.00', note: 'Intra-state Tamil Nadu' },
+          { k: 'Output GST Payable', v: '₹375.00', note: 'CGST ₹187.50 • SGST ₹187.50' },
+          { k: 'Write Permissions', v: '0 (Read-Only)', note: 'Enforced in DRF permissions' }
+        ],
+        tableTitle: 'Compliance & Audit Snapshot',
+        tableRows: [
+          ['GSTR-1 B2B Summary', '1 Invoice', '₹7,875.00 total'],
+          ['Stock Ledger (RM-FLOUR)', '3 Movements', '100 + 60 - 40 = 120 kg'],
+          ['AuditLog Entries', 'Verified', 'Zero unlinked stock changes']
+        ]
+      },
+      {
+        id: 'salesman',
+        label: 'Salesman A / B',
+        code: 'SALESMAN',
+        title: 'Salesman — Mobile-First Field Orders',
+        desc: 'Streamlined mobile order entry with strict customer isolation: Salesman A only sees Retailer A (TN); Salesman B only sees Distributor B (KA).',
+        email: 'salesman.a@nit-snacks.com',
+        route: '/dashboard/salesman',
+        perms: [
+          { ok: true, text: 'Create & submit draft orders for assigned customers only' },
+          { ok: true, text: 'Auto-priced from default PriceList (₹50.00/pkt)' },
+          { ok: false, text: 'Cannot view unassigned customers or other salesmen’s orders' },
+          { ok: false, text: 'Blocked from production, purchases, and costing modules' }
+        ],
+        cards: [
+          { k: 'Salesman A Territory', v: 'Retailer A', note: 'Chennai, Tamil Nadu' },
+          { k: 'Salesman B Territory', v: 'Distributor B', note: 'Bangalore, Karnataka' },
+          { k: 'Unit Price (MRK-200)', v: '₹50.00 / pkt', note: 'Standard Retail Price List' }
+        ],
+        tableTitle: 'Assigned Customer Orders',
+        tableRows: [
+          ['SO-2627-0001 (Salesman A → RET-A)', '150 pkts', 'DISPATCHED'],
+          ['SO-2627-0002 (Salesman B → DIST-B)', '120 pkts', 'SUBMITTED (Shortage)']
+        ]
+      }
+    ];
+
+    let activeRoleId = 'owner';
+
+    function renderRoles() {
+      const tabsEl = document.getElementById('roleTabs');
+      tabsEl.innerHTML = ROLES.map(r => `
+        <button class="role-tab ${r.id === activeRoleId ? 'active' : ''}" data-role="${r.id}">${r.label}</button>
+      `).join('');
+
+      tabsEl.querySelectorAll('.role-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeRoleId = btn.dataset.role;
+          renderRoles();
+        });
+      });
+
+      const role = ROLES.find(r => r.id === activeRoleId);
+      document.getElementById('roleCodeBadge').textContent = role.code;
+      document.getElementById('roleTitle').textContent = role.title;
+      document.getElementById('roleDesc').textContent = role.desc;
+      document.getElementById('roleCreds').textContent = `${role.email} / demo123`;
+      document.getElementById('mockRoute').textContent = role.route;
+
+      document.getElementById('rolePermList').innerHTML = role.perms.map(p => `
+        <li>
+          <span class="badge ${p.ok ? 'badge-emerald' : 'badge-rose'}" style="padding:2px 7px; font-size:11px;">
+            ${p.ok ? 'ALLOW' : 'DENY'}
+          </span>
+          <span>${p.text}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('mockScreenBody').innerHTML = `
+        <div class="kpi-grid-3">
+          ${role.cards.map(c => `
+            <div class="kpi-box" style="padding:10px 12px;">
+              <span>${c.k}</span>
+              <strong class="mono" style="font-size:14.5px; color:var(--primary);">${c.v}</strong>
+              <small>${c.note}</small>
+            </div>
+          `).join('')}
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th colspan="3">${role.tableTitle}</th></tr>
+            </thead>
+            <tbody>
+              ${role.tableRows.map(row => `
+                <tr>
+                  <td><strong>${row[0]}</strong></td>
+                  <td class="mono">${row[1]}</td>
+                  <td class="right"><span class="badge">${row[2]}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    document.getElementById('btnCopyCreds').addEventListener('click', () => {
+      const role = ROLES.find(r => r.id === activeRoleId);
+      if (navigator.clipboard) navigator.clipboard.writeText(role.email);
+      showToast(`Copied ${role.email} to clipboard`);
+    });
+
+    // =========================================================================
+    // 5. 11 DJANGO APPS EXPLORER
+    // =========================================================================
+    const MODULES = [
+      {
+        name: 'accounts',
+        title: 'Authentication, Roles & Data Isolation',
+        summary: 'Custom User model with 5 roles, rotating TokenAuthentication (12h expiry), password-change token revocation, and SalesmanCustomerAssignment enforcement.',
+        models: ['User', 'Role', 'SalesmanCustomerAssignment'],
+        guarantee: 'Tokens never touch browser JS; NextAuth stores them in an encrypted HttpOnly cookie.'
+      },
+      {
+        name: 'masters',
+        title: 'Master Data & Unit Conversions',
+        summary: 'Catalogs products, variants (packets per carton, HSN, GST%), customers (GSTIN, state, credit limit), suppliers, raw/packaging materials, UoM, and effective-dated price lists.',
+        models: ['Product', 'ProductVariant', 'Customer', 'Supplier', 'RawMaterial', 'PackagingMaterial', 'UnitOfMeasurement', 'PriceList'],
+        guarantee: 'PROTECT foreign keys prevent accidental deletion of master records linked to transactions.'
+      },
+      {
+        name: 'inventory',
+        title: 'Ledger-Based Stock Engine',
+        summary: 'Immutable StockMovement ledger with materialized InventoryItem balances, batch tracking, stock locations, authorized adjustments, and Weighted Average Costing.',
+        models: ['StockLocation', 'InventoryItem', 'StockMovement', 'Batch', 'StockAdjustment'],
+        guarantee: 'Atomic transaction.atomic() + select_for_update() prevents race conditions and negative stock.'
+      },
+      {
+        name: 'production',
+        title: 'Versioned BOM & Manufacturing Runs',
+        summary: 'Manages effective-dated Bills of Materials, auto-generates material issues, tracks actual vs standard consumption, records output/damaged packaging/waste, and flags >3% variances.',
+        models: ['BillOfMaterials', 'BOMItem', 'ProductionRun', 'ProductionMaterialIssue', 'ProductionOutput', 'ProductionWaste'],
+        guarantee: 'Never mutates standard BOM quantities to hide consumption or yield variances.'
+      },
+      {
+        name: 'sales',
+        title: 'Order Lifecycle, Invoicing & Dispatch',
+        summary: 'Drives DRAFT → SUBMITTED → APPROVED → INVOICED → DISPATCHED workflow, validates finished-goods availability, generates immutable invoices, dispatches stock, and handles returns.',
+        models: ['SalesOrder', 'SalesOrderItem', 'Invoice', 'InvoiceItem', 'Dispatch', 'SalesReturn'],
+        guarantee: 'PostgreSQL sequences ensure gap-free financial-year document numbers (e.g. INV-2627-0001).'
+      },
+      {
+        name: 'purchases',
+        title: 'Procurement & Batch Receipts',
+        summary: 'Purchase orders and supplier receipts that create batches, post POSITIVE inventory movements, and automatically recalculate Weighted Average Cost.',
+        models: ['PurchaseOrder', 'PurchaseReceipt', 'PurchaseReceiptItem'],
+        guarantee: 'Receipt rate immediately updates RM/PKG WAC in the same atomic transaction.'
+      },
+      {
+        name: 'gst',
+        title: 'Indian GST Compliance Engine',
+        summary: 'HSN-based GST rates, automatic intra-state (CGST + SGST) vs inter-state (IGST) determination from company/customer state, and GSTR-1 / GSTR-3B summaries.',
+        models: ['GSTRate', 'GSTService'],
+        guarantee: 'Decimal arithmetic with ROUND_HALF_UP ensures tax totals match statutory returns.'
+      },
+      {
+        name: 'payments',
+        title: 'Collections, FIFO Allocation & Ageing',
+        summary: 'Records customer payments across modes, auto-allocates FIFO to oldest unpaid invoices, tracks CustomerReceivable ageing buckets, and logs operating expenses.',
+        models: ['Payment', 'PaymentAllocation', 'CustomerReceivable', 'Expense'],
+        guarantee: 'Posted payments cannot have unallocated mismatches; balances auto-reconcile.'
+      },
+      {
+        name: 'costing',
+        title: 'Run & Product Costing',
+        summary: 'Aggregates raw material WAC issues, packaging, labour, power/gas, and waste into ProductionRunCosting and per-packet margin analysis.',
+        models: ['ProductionRunCosting', 'ProductCosting'],
+        guarantee: 'Full component-level cost transparency down to 4 decimal places per packet.'
+      },
+      {
+        name: 'reports',
+        title: '17-Report BI & Multi-Format Export',
+        summary: 'Provides 17 pre-built operational, financial, GST, stock ledger, and variance reports exportable to CSV, OpenPyXL Excel, and WeasyPrint PDF.',
+        models: ['ReportService'],
+        guarantee: 'Queries reconciled directly from posted invoices, movements, and production runs.'
+      },
+      {
+        name: 'audit',
+        title: 'Tamper-Evident Audit & Event Timeline',
+        summary: 'Logs every critical create/post/approve/dispatch/payment action in AuditLog, human-readable BusinessEvent streams, and DocumentRevisions.',
+        models: ['AuditLog', 'BusinessEvent', 'DocumentRevision'],
+        guarantee: 'Read-only even for Admins — guarantees end-to-end compliance traceability.'
+      }
+    ];
+
+    let activeModule = 'inventory';
+
+    function renderModules() {
+      const pills = document.getElementById('modulePills');
+      pills.innerHTML = MODULES.map(m => `
+        <button class="mod-pill ${m.name === activeModule ? 'active' : ''}" data-mod="${m.name}">apps.${m.name}</button>
+      `).join('');
+
+      pills.querySelectorAll('.mod-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeModule = btn.dataset.mod;
+          renderModules();
+        });
+      });
+
+      const mod = MODULES.find(m => m.name === activeModule);
+      document.getElementById('moduleDetail').innerHTML = `
+        <div>
+          <span class="badge badge-primary mono">backend/apps/${mod.name}/</span>
+          <h3 style="margin:10px 0 8px; font-size:21px;">${mod.title}</h3>
+          <p style="margin:0 0 16px; color:var(--text-secondary); font-size:14px;">${mod.summary}</p>
+          <div style="background:var(--emerald-soft); border:1px solid var(--emerald-border); border-radius:10px; padding:12px 14px; font-size:13px; color:#065f46;">
+            <strong>Core Invariant:</strong> ${mod.guarantee}
+          </div>
+        </div>
+        <div>
+          <h4 style="margin:0 0 8px; font-size:12px; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted);">
+            Domain Models &amp; Services
+          </h4>
+          <div class="chip-row">
+            ${mod.models.map(c => `<span class="code-chip">${c}</span>`).join('')}
+          </div>
+          <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border); font-size:13px; color:var(--text-secondary);">
+            <strong>API Namespace:</strong> <span class="mono">/api/${mod.name}/</span><br/>
+            <strong>Precision:</strong> PostgreSQL <span class="mono">NUMERIC</span> + Python <span class="mono">Decimal</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. 17 STANDARD REPORTS PREVIEW
+    // =========================================================================
+    const REPORTS = [
+      {
+        id: 'sales_register', name: '1. Sales Register', cat: 'Sales & GST',
+        sub: 'Line-item posted invoices with taxable value, CGST/SGST/IGST split.',
+        headers: ['Invoice #', 'Customer', 'State', 'Qty', 'Taxable', 'GST', 'Total'],
+        rows: [['INV-2627-0001', 'Retailer A', 'Tamil Nadu', '150 pkt', '₹7,500.00', '₹375.00', '₹7,875.00']]
+      },
+      {
+        id: 'gst_outward', name: '2. GST Outward Summary', cat: 'Sales & GST',
+        sub: 'GSTR-1 & GSTR-3B ready intra-state vs inter-state tax breakup.',
+        headers: ['Supply Type', 'Invoices', 'Taxable', 'CGST', 'SGST', 'IGST'],
+        rows: [
+          ['Intra-State (TN)', '1', '₹7,500.00', '₹187.50', '₹187.50', '₹0.00'],
+          ['Inter-State (KA)', '0 (Held)', '₹0.00', '₹0.00', '₹0.00', '₹0.00']
+        ]
+      },
+      {
+        id: 'stock_ledger', name: '3. Stock Ledger (RM-FLOUR)', cat: 'Inventory',
+        sub: 'Chronological StockMovement audit trail from opening to closing balance.',
+        headers: ['Ref', 'Movement Type', 'Qty Change', 'Unit Cost', 'Balance'],
+        rows: [
+          ['OPENING-STOCK', 'POSITIVE_ADJUSTMENT', '+100.0 kg', '₹42.0000', '100.0 kg'],
+          ['PR-2627-0001', 'PURCHASE_RECEIPT', '+60.0 kg', '₹45.0000', '160.0 kg'],
+          ['RUN-2627-0001', 'PRODUCTION_ISSUE', '-40.0 kg', '₹43.1250', '120.0 kg']
+        ]
+      },
+      {
+        id: 'consumption_var', name: '4. Consumption Variance', cat: 'Production',
+        sub: 'BOM standard vs actual material issued with automatic >3% flagging.',
+        headers: ['Run', 'Material', 'Standard', 'Actual', 'Variance', 'Flagged'],
+        rows: [
+          ['RUN-2627-0001', 'Flour', '40.0 kg', '40.0 kg', '0.00%', 'No'],
+          ['RUN-2627-0001', 'Cooking Oil', '10.0 L', '10.5 L', '+5.00%', 'YES'],
+          ['RUN-2627-0001', 'Spice Mix', '1.2 kg', '1.2 kg', '0.00%', 'No']
+        ]
+      },
+      {
+        id: 'yield_var', name: '5. Yield & Wastage Report', cat: 'Production',
+        sub: 'Planned vs good output, damaged pouches, and carton reconciliation.',
+        headers: ['Run', 'Planned', 'Good Output', 'Damaged', 'Yield Var', 'Status'],
+        rows: [['RUN-2627-0001', '200 pkt', '188 pkt', '6 pouches', '-6.00%', 'FLAGGED (>3%)']]
+      },
+      {
+        id: 'product_costing', name: '6. Product & Run Costing', cat: 'Costing',
+        sub: 'Raw materials, packaging, labour, and power cost per packet & margin.',
+        headers: ['Variant', 'Good Qty', 'Total Cost', 'Cost / Pkt', 'Sell Price', 'Margin'],
+        rows: [['Murukku 200g', '188 pkt', '₹5,885.00', '₹31.30', '₹50.00', '37.4%']]
+      },
+      {
+        id: 'receivable_ageing', name: '7. Receivable Ageing', cat: 'Receivables',
+        sub: 'Customer outstanding balances bucketed into 0–30, 31–60, 61–90, 90+ days.',
+        headers: ['Customer', 'Invoiced', 'Paid (FIFO)', 'Outstanding', '0–30 Days', '31+ Days'],
+        rows: [['Retailer A (RET-A)', '₹7,875.00', '₹4,000.00', '₹3,875.00', '₹3,875.00', '₹0.00']]
+      },
+      {
+        id: 'all_17', name: '+ 10 More Standard Reports', cat: 'Full Suite (17)',
+        sub: 'Complete list implemented in apps/reports/services.py (ReportService).',
+        headers: ['Domain', 'Implemented Report Endpoints'],
+        rows: [
+          ['Sales (3)', 'Customer-Wise Sales, Product-Wise Sales, Purchase Register'],
+          ['Inventory (3)', 'Raw Material Stock, Packaging Stock, Finished Goods Stock'],
+          ['Production & Cash (4)', 'Production Register, Wastage Report, Payments & Collections, Customer Outstanding']
+        ]
+      }
+    ];
+
+    let activeReportId = 'sales_register';
+
+    function renderReports() {
+      const list = document.getElementById('reportList');
+      list.innerHTML = REPORTS.map(r => `
+        <button class="report-btn ${r.id === activeReportId ? 'active' : ''}" data-rep="${r.id}">
+          <strong>${r.name}</strong>
+          <span>${r.cat}</span>
+        </button>
+      `).join('');
+
+      list.querySelectorAll('.report-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeReportId = btn.dataset.rep;
+          renderReports();
+        });
+      });
+
+      const rep = REPORTS.find(r => r.id === activeReportId);
+      document.getElementById('reportCategory').textContent = rep.cat;
+      document.getElementById('reportTitle').textContent = rep.name;
+      document.getElementById('reportSubtitle').textContent = rep.sub;
+      document.getElementById('reportTableWrap').innerHTML = `
+        <table>
+          <thead>
+            <tr>${rep.headers.map(h => `<th>${h}</th>`).join('')}</tr>
+          </thead>
+          <tbody>
+            ${rep.rows.map(row => `
+              <tr>${row.map((cell, i) => `<td class="${i > 0 ? 'mono' : ''}">${cell}</td>`).join('')}</tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    window.notifyExport = function(fmt) {
+      const rep = REPORTS.find(r => r.id === activeReportId);
+      showToast(`Simulated ${fmt} export ready for "${rep.name}" (OpenPyXL / WeasyPrint in backend)`);
+    };
+
+    // Initialize everything
+    renderSimulator();
+    updateWacCalc();
+    updateVarianceCalc();
+    updateGstCalc();
+    renderRoles();
+    renderModules();
+    renderReports();
+  </script>
+</body>
+</html>
